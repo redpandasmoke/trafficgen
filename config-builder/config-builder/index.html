@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=7" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Traffic Generator JSON Config Builder (Internet Explorer 6 - Windows 11 Chrome)</title>
+
+    <!-- Bootstrap 1.4.0 (works on IE6) -->
+    <link rel="stylesheet" href="bootstrap.min.css" type="text/css" />
+
+    <!-- jQuery 1.12.4 (last with IE6 support) -->
+    <script src="jquery-1.12.4.min.js"></script>
+	
+	<!-- IE6 doesn't know about JSON. Here's a hack --->
+	<script src="json2.js"></script>
+
+    <!-- IE6 fixes -->
+    <!--[if lt IE 9]>
+      <script src="html5shiv.js"></script>
+    <![endif]-->
+
+    <style type="text/css">
+      body {
+        padding: 20px;
+      }
+      textarea {
+        width: 100%;
+        height: 300px;
+        font-family: monospace;
+      }
+      fieldset {
+        margin-bottom: 20px;
+      }
+      .small-input {
+        width: 120px;
+        display: inline;
+      }
+    </style>
+	
+	
+	<style type="text/css">
+		/* ----- BASIC BACKGROUND / TEXT ----- */
+		body {
+		  background-color: #1c1c1c;
+		  color: #e0e0e0;
+		}
+
+		fieldset {
+		  border: 1px solid #444;
+		  background-color: #2a2a2a;
+		}
+
+		legend {
+		  color: #fff;
+		  background: #333;
+		  padding: 2px 6px;
+		  border: 1px solid #555;
+		}
+
+		/* ----- LABELS & INPUTS ----- */
+		label {
+		  color: #ddd;
+		}
+
+		input,
+		select,
+		textarea {
+		  background-color: #333;
+		  color: #eee;
+		  border: 1px solid #555;
+		}
+
+		/* IE6 doesn’t support :focus properly, but this still helps newer IE */
+		input:focus,
+		select:focus,
+		textarea:focus {
+		  border-color: #888;
+		}
+
+		/* ----- BUTTONS ----- */
+		button {
+		  background-color: #444;
+		  border: 1px solid #666;
+		  color: #fff;
+		  cursor: pointer;
+		}
+
+		button:hover,
+		input[type="button"]:hover,
+		input[type="submit"]:hover {
+		  background-color: #555;
+		}
+
+		/* ----- LINKS ----- */
+		a {
+		  color: #66aaff;
+		}
+		a:hover {
+		  color: #99ccff;
+		}
+
+		/* ----- TABLES (if any) ----- */
+		table {
+		  background-color: #2a2a2a;
+		  color: #ddd;
+		  border: 1px solid #444;
+		}
+		th {
+		  background-color: #333;
+		  color: #fff;
+		}
+		td {
+		  border-top: 1px solid #444;
+		}
+
+		/* ----- CLEARFIX FIX ----- */
+		.clearfix { zoom: 1; }
+		</style>
+
+
+  </head>
+  <body>
+    <div class="container" >
+      <h2 style="color: #fff">Traffic Generator JSON Config Builder (Internet Explorer 6 - Windows 11 Chrome)</h2>
+      <form id="builderForm">
+
+		<!-- LOAD CONFIG -->
+		<fieldset>
+		  <legend style="color: #fff">Load Existing Config</legend>
+		  <textarea id="configInput" rows="8" class="input-xlarge" style="padding:1px; width:100%; height:25%"></textarea><br>
+		  <button id="loadConfigBtn"  type="button" class="btn primary">+ Load Config</button>
+		</fieldset>
+		<br />
+
+        <!-- SETTINGS -->
+        <fieldset>
+		  <legend style="color: #fff">Settings</legend>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">Logfile:</label>
+			<input type="text" id="logfile" class="input-xlarge" style="float:left;">
+		  </div>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">Command:</label>
+			<input type="text" id="command" class="input-xlarge" style="float:left;">
+		  </div>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">URL:</label>
+			<input type="text" id="url" class="input-xlarge" style="float:left;">
+		  </div>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">MOTD:</label>
+			<input type="text" id="motd" class="input-xlarge" style="float:left;">
+		  </div>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">Log Level:</label>
+			<select id="loglevel" style="float:left;">
+			  <option value="">(default INFO)</option>
+			  <option>DEBUG</option>
+			  <option>INFO</option>
+			  <option>WARN</option>
+			  <option>ERROR</option>
+			  <option>FATAL</option>
+			</select>
+		  </div>
+
+		  <div class="clearfix">
+			<label style="width:100px; float:left;">Dashboard:</label>
+			<select id="dashboard" style="float:left;">
+			  <option value="">(default true)</option>
+			  <option value="true">true</option>
+			  <option value="false">false</option>
+			</select>
+		  </div>
+		</fieldset>
+
+
+        <!-- UDP LISTEN -->
+        <fieldset>
+          <legend style="color: #fff">UDP Listen</legend>
+          <div id="udpListen"></div>
+          <button type="button" class="btn primary" onclick="addUdpListen()">+ Add</button>
+        </fieldset>
+
+        <!-- UDP SEND -->
+        <fieldset>
+          <legend style="color: #fff">UDP Send</legend>
+          <div id="udpSend"></div>
+          <button type="button" class="btn primary" onclick="addUdpSend()">+ Add</button>
+        </fieldset>
+
+        <!-- TCP LISTEN -->
+        <fieldset>
+          <legend style="color: #fff">TCP Listen</legend>
+          <div id="tcpListen"></div>
+          <button type="button" class="btn primary" onclick="addTcpListen()">+ Add</button>
+        </fieldset>
+
+        <!-- TCP SEND -->
+        <fieldset>
+          <legend style="color: #fff">TCP Send</legend>
+          <div id="tcpSend"></div>
+          <button type="button" class="btn primary" onclick="addTcpSend()">+ Add</button>
+        </fieldset>
+
+        <!-- PAYLOADS -->
+        <fieldset>
+          <legend style="color: #fff">Payloads</legend>
+          <div id="payloads"></div>
+          <button type="button" class="btn primary" onclick="addPayload()">+ Add</button>
+        </fieldset>
+
+        <button type="button" class="btn primary" onclick="buildJson()">Build JSON</button>
+      </form>
+
+      <h3 style="color: #fff">Result</h3>
+      <textarea id="output" style="background-color: #333"></textarea>
+    </div>
+
+	<!-- generate config scripts -->
+    <script type="text/javascript">
+      function esc(str) {
+        return str.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      }
+
+      function addUdpListen(port, acks) {
+		port = port !== undefined ? port : "";
+		acks = acks !== undefined ? (acks ? "true" : "false") : "false";
+		  var html = 
+			'<div class="clearfix">' +
+			  '<label style="width:80px; float:left;">Port:</label>' +
+			  '<input class="small-input port" type="text" style="float:left; margin-right:10px;" value="' + port +  '">' +
+			  '<label style="width:40px; float:left;">Acks:</label>' +
+			  '<select class="acks" style="float:left; margin-right:10px;" value="'+ acks +'"><option value="">(default false)</option><option>true</option><option>false</option></select>' +
+			  '<a href="#" style="color: #cc0000" style="float:left; margin-top:5px;" onclick="$(this).parent().remove();return false;">Remove</a>' +
+			'</div>';
+		  var $div = $(html);
+		  $("#udpListen").append($div);
+		  $div.find("select.acks").val(acks)
+		}
+
+		function addUdpSend(ip, port, freq, srcport) {
+			ip = ip !== undefined ? ip : "";
+			port = port !== undefined ? port : "";
+			freq = freq !== undefined ? freq : "";
+			srcport = srcport !== undefined ? srcport : "";
+		  $("#udpSend").append(
+			'<div class="clearfix">' +
+			  '<label style="width:40px; float:left;">IP:</label>' +
+			  '<input class="small-input ip" type="text" style="float:left; margin-right:10px;" value="'+ip+'">' +
+			  '<label style="width:40px; float:left;">Port:</label>' +
+			  '<input class="small-input port" type="text" style="float:left; margin-right:10px;" value="'+port+'">' +
+			  '<label style="width:60px; float:left;">Freq-ms:</label>' +
+			  '<input class="small-input freq" type="text" style="float:left; margin-right:10px;" value="'+freq+'">' +
+			  '<label style="width:60px; float:left;">Opt-Srcport:</label>' +
+			  '<input class="small-input srcport" type="text" style="float:left; margin-right:10px;" value="'+srcport+'">' +
+			  '<a href="#" style="color: #cc0000" style="float:left; margin-top:5px;" onclick="$(this).parent().remove();return false;">Remove</a>' +
+			'</div>'
+		  );
+		}
+
+		function addTcpListen(port, acks) {
+			port = port !== undefined ? port : "";
+			acks = acks !== undefined ? (acks ? "true" : "false") : "false";
+		  var html =
+			'<div class="clearfix">' +
+			  '<label style="width:80px; float:left;">Port:</label>' +
+			  '<input class="small-input port" type="text" style="float:left; margin-right:10px;" value="'+port+'">' +
+			  '<label style="width:40px; float:left;">Acks:</label>' +
+			  '<select class="acks" style="float:left; margin-right:10px;" value="'+acks+'"><option value="">(default false)</option><option>true</option><option>false</option></select>' +
+			  '<a href="#" style="color: #cc0000" style="float:left; margin-top:5px;" onclick="$(this).parent().remove();return false;">Remove</a>' +
+			'</div>';
+		  var $div = $(html);
+		  $("#tcpListen").append($div);
+		  $div.find("select.acks").val(acks)
+		}
+
+		function addTcpSend(ip, port, freq, srcport) {
+			ip = ip !== undefined ? ip : "";
+			port = port !== undefined ? port : "";
+			freq = freq !== undefined ? freq : "";
+			srcport = srcport !== undefined ? srcport : "";
+		  $("#tcpSend").append(
+			'<div class="clearfix">' +
+			  '<label style="width:40px; float:left;">IP:</label>' +
+			  '<input class="small-input ip" type="text" style="float:left; margin-right:10px;" value="'+ip+'">' +
+			  '<label style="width:40px; float:left;">Port:</label>' +
+			  '<input class="small-input port" type="text" style="float:left; margin-right:10px;" value="'+port+'">' +
+			  '<label style="width:60px; float:left;">Freq-ms:</label>' +
+			  '<input class="small-input freq" type="text" style="float:left; margin-right:10px;" value="'+freq+'">' +
+			  '<label style="width:60px; float:left;">Opt-Srcport:</label>' +
+			  '<input class="small-input srcport" type="text" style="float:left; margin-right:10px;" value="'+srcport+'">' +
+			  '<a href="#" style="color: #cc0000" style="float:left; margin-top:5px;" onclick="$(this).parent().remove();return false;">Remove</a>' +
+			'</div>'
+		  );
+		}
+
+		function addPayload(type, payload) {
+			type = type !== undefined ? type : "string";
+			payload = payload !== undefined ? payload : "";
+		  var html =
+			'<div class="clearfix">' +
+			  '<label style="width:40px; float:left;">Type:</label>' +
+			  '<select class="type" style="float:left; margin-right:10px;" value="'+type+'">' +
+				'<option>string</option><option>base64</option><option>file</option><option>fetch</option>' +
+			  '</select>' +
+			  '<label style="width:60px; float:left;">Payload:</label>' +
+			  '<input class="input-xlarge payload" type="text" style="float:left; margin-right:10px;" value="'+payload+'">' +
+			  '<a href="#" style="color: #cc0000" style="float:left; margin-top:5px;" onclick="$(this).parent().remove();return false;">Remove</a>' +
+			'</div>';
+		  var $div = $(html);
+		  $("#payloads").append($div);
+		  $div.find("select.type").val(type)
+		}
+
+
+      function buildJson() {
+        var obj = {};
+
+        // Settings
+        var s = {};
+        var logfile = $("#logfile").val();
+        var command = $("#command").val();
+        var url = $("#url").val();
+        var motd = $("#motd").val();
+        var loglevel = $("#loglevel").val();
+        var dashboard = $("#dashboard").val();
+        if (logfile) s.logfile = logfile;
+        if (command) s.command = command;
+        if (url) s.url = url;
+        if (motd) s.motd = motd;
+        if (loglevel) s.loglevel = loglevel;
+        if (dashboard) s.dashboard = dashboard == "true";
+        if (!jQuery.isEmptyObject(s)) obj["settings"] = s;
+
+        function collect(div, cb) {
+          var arr = [];
+          $(div).children("div").each(function(){
+            var o = cb(this);
+            if (o) arr.push(o);
+          });
+          return arr.length ? arr : null;
+        }
+
+        obj["udp-listen"] = collect("#udpListen", function(el){
+          var port = $(".port", el).val();
+          var acks = $(".acks", el).val();
+          if (port) return { port: parseInt(port), acks: acks == "true" };
+        });
+
+        obj["udp-send"] = collect("#udpSend", function(el){
+          var ip = $(".ip", el).val();
+          var port = $(".port", el).val();
+          var freq = $(".freq", el).val();
+          var srcport = $(".srcport", el).val();
+          if (ip && port && freq)
+            return { ip: ip, port: parseInt(port), "freq-ms": parseInt(freq), srcport: srcport ? parseInt(srcport) : undefined };
+        });
+
+        obj["tcp-listen"] = collect("#tcpListen", function(el){
+          var port = $(".port", el).val();
+          var acks = $(".acks", el).val();
+          if (port) return { port: parseInt(port), acks: acks == "true" };
+        });
+
+        obj["tcp-send"] = collect("#tcpSend", function(el){
+          var ip = $(".ip", el).val();
+          var port = $(".port", el).val();
+          var freq = $(".freq", el).val();
+          var srcport = $(".srcport", el).val();
+          if (ip && port && freq)
+            return { ip: ip, port: parseInt(port), "freq-ms": parseInt(freq), srcport: srcport ? parseInt(srcport) : undefined };
+        });
+
+        obj["payloads"] = collect("#payloads", function(el){
+          var type = $(".type", el).val();
+          var payload = $(".payload", el).val();
+          if (payload) return { type: type, payload: payload };
+        });
+
+        // clean nulls
+        for (var k in obj) {
+          if (obj[k] == null) delete obj[k];
+        }
+
+        $("#output").val(JSON.stringify(obj, null, 2));
+      }
+    </script>
+	
+	<!-- load config script -->
+	<script type="text/javascript">
+		$(function() {
+		  $("#loadConfigBtn").click(function() {
+			var text = $("#configInput").val();
+
+			if (!text) {
+			  alert("Please paste a JSON configuration first.");
+			  return;
+			}
+
+			var cfg;
+			try {
+			  cfg = window.JSON && JSON.parse ? JSON.parse(text) : eval('(' + text + ')');
+			} catch (e) {
+			  alert("Invalid JSON: " + e.message);
+			  return;
+			}
+
+			// ---- Load SETTINGS ----
+			if (cfg.settings) {
+			  $("#logfile").val(cfg.settings.logfile || "");
+			  $("#command").val(cfg.settings.command || "");
+			  $("#url").val(cfg.settings.url || "");
+			  $("#motd").val(cfg.settings.motd || "");
+			  $("#loglevel").val(cfg.settings.loglevel || "");
+			  $("#dashboard").val(cfg.settings.dashboard === false ? "false" : "true");
+			}
+
+			// ---- UDP LISTEN ----
+			if (cfg["udp-listen"] && cfg["udp-listen"].length) {
+			  $("#udp-listen").empty();
+			  $.each(cfg["udp-listen"], function(i, item) {
+				addUdpListen(item.port, item.acks);
+			  });
+			}
+
+			// ---- UDP SEND ----
+			if (cfg["udp-send"] && cfg["udp-send"].length) {
+			  $("#udp-send").empty();
+			  $.each(cfg["udp-send"], function(i, item) {
+				addUdpSend(item.ip, item.port, item["freq-ms"], item.srcport);
+			  });
+			}
+
+			// ---- TCP LISTEN ----
+			if (cfg["tcp-listen"] && cfg["tcp-listen"].length) {
+			  $("#tcp-listen").empty();
+			  $.each(cfg["tcp-listen"], function(i, item) {
+				addTcpListen(item.port, item.acks);
+			  });
+			}
+
+			// ---- TCP SEND ----
+			if (cfg["tcp-send"] && cfg["tcp-send"].length) {
+			  $("#tcp-send").empty();
+			  $.each(cfg["tcp-send"], function(i, item) {
+				addTcpSend(item.ip, item.port, item["freq-ms"], item.srcport);
+			  });
+			}
+
+			// ---- PAYLOADS ----
+			if (cfg.payloads && cfg.payloads.length) {
+			  $("#payloads").empty();
+			  $.each(cfg.payloads, function(i, item) {
+				addPayload(item.type, item.payload);
+			  });
+			}
+
+			alert("Configuration loaded!");
+		  });
+		});
+		</script>
+
+  </body>
+</html>
